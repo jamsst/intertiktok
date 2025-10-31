@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Perfil - Jam (TikTok UI 2025)</title>
+<style>
+  :root{
+    --bg:#000;
+    --card:#000;
+    --muted:#a3a3a3;
+    --accent:#ff0050;
+    --glass: rgba(255, 255, 255, 0.05);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: var(--bg);
+    color:#fff;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding-bottom:20px;
+  }
+
+  .app{
+    max-width:980px;
+    margin:0 auto;
+    padding:16px;
+  }
+
+  /* Profile top */
+  .profile-top{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    padding:18px 6px;
+    margin-top:6px;
+  }
+  .avatar{
+    width:92px; height:92px; border-radius:50%;
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    border:4px solid rgba(255,255,255,0.06);
+  }
+  .avatar img{
+    width:100%; height:100%; object-fit:cover;
+  }
+  .name{
+    font-size:22px; font-weight:700; margin-top:10px;
+  }
+  .username{
+    font-size:14px; color:var(--muted); margin-top:4px;
+  }
+
+  .follow-btn{
+    margin-top:10px;
+    background:var(--accent);
+    border:none;
+    color:white;
+    padding:8px 14px;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    transition: all 0.2s ease;
+  }
+  .follow-btn.following{
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.3);
+    color:#fff;
+  }
+
+  .muted{ color:var(--muted); font-size:13px }
+
+  /* Stats */
+  .stats{
+    display:flex; gap:16px; margin-top:12px; flex-wrap:wrap;
+    justify-content:center;
+  }
+  .stat{text-align:center; min-width:82px}
+  .stat strong{display:block; font-size:16px}
+  .stat small{color:var(--muted); font-size:12px}
+
+  /* Bio & link */
+  .bio{ margin-top:12px; font-size:14px; line-height:1.2 }
+  .external-link{
+    display:inline-flex; gap:8px; align-items:center; margin-top:8px; color:var(--accent);
+    text-decoration:none; font-weight:600; font-size:13px; background:var(--glass); padding:6px 10px; border-radius:12px;
+    border:1px solid rgba(255,255,255,0.08)
+  }
+
+  /* Tabs */
+  .tabs{ display:flex; gap:10px; margin-top:18px; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:8px; justify-content:center }
+  .tab{
+    padding:10px 12px;
+    border-radius:12px;
+    cursor:pointer;
+    color:var(--muted);
+    font-weight:600;
+    display:inline-flex;
+    gap:8px;
+    align-items:center;
+  }
+  .tab.active{ color:#fff; background:rgba(255,255,255,0.05) }
+
+  /* Grid of videos */
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:8px;
+    margin-top:14px;
+  }
+  .thumb{
+    position:relative;
+    padding-top: 160%;
+    border-radius:10px;
+    overflow:hidden;
+    cursor:pointer;
+    background:#111;
+    border:1px solid rgba(255,255,255,0.08);
+  }
+  .thumb img{
+    position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+  }
+  .thumb .meta{
+    position:absolute; left:8px; bottom:8px; color:white; font-size:12px; display:flex; gap:8px; align-items:center;
+    text-shadow: 0 4px 14px rgba(0,0,0,0.7);
+  }
+  .thumb .meta span{display:flex; gap:6px; align-items:center; background:rgba(0,0,0,0.25); padding:6px 8px; border-radius:999px}
+
+  /* Ocultos */
+  .hidden-msg{
+    margin-top:20px;
+    text-align:center;
+    font-size:15px;
+    color:var(--muted);
+  }
+
+  /* Modal */
+  .modal {
+    position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:60;
+    background: rgba(0,0,0,0.9);
+    padding:20px;
+  }
+  .modal .player{
+    width:min(920px,98%);
+    background:#000;
+    border-radius:16px; overflow:hidden; border:1px solid rgba(255,255,255,0.1);
+    display:flex; gap:12px; align-items:stretch;
+  }
+  .player video{ width:100%; height:100%; object-fit:cover; background:#000 }
+  .player-side{
+    width:320px; padding:12px; display:flex; flex-direction:column; gap:12px;
+  }
+  .close-btn{ margin-left:auto; background:transparent; border:none; color:var(--muted); padding:8px; cursor:pointer; font-size:20px }
+</style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Profile top -->
+    <section class="profile-top" aria-label="Información de perfil">
+      <div class="avatar"><img src="img/jam.ss.png" alt="Jam"></div>
+      <div class="name">Jam</div>
+      <div class="username">@jam_sst</div>
+
+      <button class="follow-btn" id="followBtn">Seguir</button>
+
+      <div class="stats" role="list">
+        <div class="stat" role="listitem"><strong>2</strong><small>Siguiendo</small></div>
+        <div class="stat" role="listitem"><strong>7.1K</strong><small>Seguidores</small></div>
+        <div class="stat" role="listitem"><strong>34.9K</strong><small>Me gusta</small></div>
+      </div>
+
+      <div class="bio">Aprendo lo que quiero, lo analizo, lo planifico y lo aplico. <br><small class="muted">San Francisco • Diseño • Programación</small></div>
+
+      <a class="external-link" href="https://facebook.com" target="_blank">Facebook.com</a>
+
+      <!-- Tabs -->
+      <nav class="tabs" role="tablist">
+        <div class="tab active" data-tab="videos">Videos</div>
+        <div class="tab" data-tab="likes">Likes</div>
+        <div class="tab" data-tab="private">Guardados</div>
+      </nav>
+    </section>
+
+    <!-- Contenido dinámico -->
+    <main id="contentArea">
+      <section id="grid" class="grid">
+        <button class="thumb" type="button" id="videoBtn">
+          <img src="img/thumbnail.png" alt="miniatura 1">
+          <div class="meta"><span>▶ 80K</span></div>
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="player">
+      <video id="playerVideo" controls>
+        <source src="" type="video/mp4" />
+      </video>
+      <aside class="player-side">
+        <div style="display:flex;gap:10px;align-items:center">
+          <strong id="playerTitle">Título del video</strong>
+          <button class="close-btn" id="closeModal">✕</button>
+        </div>
+        <div style="color:var(--muted); font-size:13px">@jam_sst • 80K reproducciones</div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+  const modal = document.getElementById('modal');
+  const player = document.getElementById('playerVideo');
+  const playerTitle = document.getElementById('playerTitle');
+  const closeModal = document.getElementById('closeModal');
+  const followBtn = document.getElementById('followBtn');
+  const tabs = document.querySelectorAll('.tab');
+  const contentArea = document.getElementById('contentArea');
+
+  const SAMPLE_VIDEO = "videos/prueba.mp4";
+
+  // Un solo video
+  const videoBtn = document.getElementById('videoBtn');
+  videoBtn.addEventListener('click', ()=>{
+    playerTitle.textContent = "Video #1";
+    player.querySelector('source').src = SAMPLE_VIDEO;
+    player.load();
+    modal.style.display = 'flex';
+  });
+
+  closeModal.addEventListener('click', ()=>{
+    modal.style.display = 'none';
+    player.pause();
+  });
+
+  // Botón Seguir / Siguiendo (interruptor)
+  followBtn.addEventListener('click', ()=>{
+    if(followBtn.classList.contains("following")){
+      followBtn.textContent = "Seguir";
+      followBtn.classList.remove("following");
+    } else {
+      followBtn.textContent = "Siguiendo";
+      followBtn.classList.add("following");
+    }
+  });
+
+  // Tabs dinámicas
+  tabs.forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      tabs.forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      contentArea.innerHTML = ""; // limpiar
+
+      if(tab.dataset.tab === "videos"){
+        contentArea.innerHTML = `
+          <section id="grid" class="grid">
+            <button class="thumb" type="button" id="videoBtn">
+              <img src="img/thumbnail.png" alt="miniatura 1">
+              <div class="meta"><span>▶ 80K</span></div>
+            </button>
+          </section>
+        `;
+        const videoBtn = document.getElementById('videoBtn');
+        videoBtn.addEventListener('click', ()=>{
+          playerTitle.textContent = "Video #1";
+          player.querySelector('source').src = SAMPLE_VIDEO;
+          player.load();
+          modal.style.display = 'flex';
+        });
+      } else if(tab.dataset.tab === "likes"){
+        contentArea.innerHTML = '<div class="hidden-msg">El creador de esta cuenta decidió ocultar sus likes</div>';
+      } else if(tab.dataset.tab === "private"){
+        contentArea.innerHTML = '<div class="hidden-msg">El creador de esta cuenta decidió ocultar sus guardados</div>';
+      }
+    });
+  });
+</script>
+</body>
+</html>
